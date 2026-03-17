@@ -1,34 +1,42 @@
 import {useEffect, useState} from "react";
-import {TrackItem} from "./TrackItem.tsx";
+import {TrackItem, type TrackListItemOutput} from "./TrackItem.tsx";
+import {getTracks} from "../dal/api.tsx";
 
 
-export const TrackList = (props) => {
+export type Props = {
+    selectedTrackId:string | null
+    onTrackSelect:(id:string | null ) => void
+}
 
-    const [tracks, setTracks] = useState(null)
+export const TrackList = ({onTrackSelect,selectedTrackId}:Props) => {
+
+    const [tracks, setTracks] = useState<Array<TrackListItemOutput> |null>(null)
 
 
     useEffect(() => {
         console.log('effect')
-        fetch('https://musicfun.it-incubator.app/api/1.0/playlists/tracks', {
-            headers: {
-                'api-key': '49b23429-317d-40aa-828f-3c8e96b7e317'
-            },
-        }).then(res => res.json())
+        getTracks()
             .then(json => setTracks(json.data))
 
 
     }, [])
 
     if (tracks === null) {
-        return 'Loading.'
+        return <div>Loading...</div>
     }
 
     if (tracks.length === 0) {
-        return 'no tracks found.'
+        return <div>no tracks found.</div>
     }
 
     const HandleResetClick = () => {
-        props.onTrackSelect(null)
+        onTrackSelect?.(null)
+    }
+
+    const handleClick = (trackId:string) => {
+
+        onTrackSelect?.(trackId)
+
     }
 
 
@@ -40,18 +48,14 @@ export const TrackList = (props) => {
             {
 
                 tracks.map((track) => {
-                    const handleClick = () => {
 
-                        props.onTrackSelect?.(track.id)
-
-                    }
 
 
                     return (
                             <TrackItem  key={track.id}
                                         track={track}
-                                        isSelected = {props.track.id === props.selectedTrackId}
-                                        selectedTrackId={props.selectedTrackId}
+                                        isSelected = {track.id === selectedTrackId}
+
                                         onSelect={handleClick}
                             />
 

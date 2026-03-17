@@ -1,37 +1,46 @@
 import {useEffect, useState} from "react";
+import {getTrack} from "../dal/api.tsx";
 
 
-export const TrackDetail = (props) => {
+type GetTrackDetailsOutputData = {
+    trackId: string
+    attributes:{
+        title: string
+        lyrics?:string | null
+    }
 
-    const [selectedTrack, setSelectedTrack] = useState(null);
+}
+
+type Props ={
+    trackId:string | null
+}
+
+export const TrackDetail = ({trackId}:Props) => {
+
+    const [selectedTrack, setSelectedTrack] = useState<GetTrackDetailsOutputData | null>(null);
 
 
     useEffect(() => {
 
-        if (!props.trackId) {
+        if (!trackId) {
             setSelectedTrack(null)
             return;
         }
 
-        fetch('https://musicfun.it-incubator.app/api/1.0/playlists/tracks/' + props.trackId, {
-            headers: {
-                'api-key': '49b23429-317d-40aa-828f-3c8e96b7e317'
-            },
-        }).then(res => res.json())
-
+        getTrack(trackId)
             .then(json => {
 
                 setSelectedTrack(json.data)
             })
-    }, [props.trackId]);
+    }, [trackId]);
 
     return (
     <div>
         <h3>Details</h3>
 
 
-        {!selectedTrack && !props.trackId && 'Track is not selected '}
-        {!selectedTrack && props.trackId && 'Loading...'}
+        {!selectedTrack && !trackId && 'Track is not selected '}
+        {!selectedTrack && trackId && 'Loading...'}
         {/*{!selectedTrack && !props.trackId && selectedTrack.id !== props.trackId && 'Loading...'}*/}
         {selectedTrack &&
             <div>
